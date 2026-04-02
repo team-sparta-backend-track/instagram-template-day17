@@ -64,6 +64,20 @@ public class FollowService {
      * 그래서 실제 존재 여부를 즉시 검증하기 위해 findById()로 조회한다.
      * - 즉, "로그인 유저는 성능 최적화", "대상 유저는 정합성 검증"이라는 절충안이다.
      */
+    /**
+     * 팔로우 API.
+     *
+     * 팔로우 성공 시 두 사람의 카운트가 동시에 바뀐다.
+     *   loginMember  → followingCount 증가
+     *   targetMember → followerCount  증가
+     *
+     * 두 키를 한 번에 무효화해야 하므로 @Caching 으로 묶는다.
+     * @CacheEvict 를 하나만 쓰면 한 사람의 캐시만 지워진다.
+     */
+    @Caching(evict = {
+            @CacheEvict(value = CacheNames.PROFILE_STATS, key = "#loginMemberId"),  // 내 followingCount
+            @CacheEvict(value = CacheNames.PROFILE_STATS, key = "#targetMemberId") // 상대 followerCount
+    })
     @Transactional
     public FollowStatusResponse follow(Long loginMemberId, Long targetMemberId) {
         // fromMember = 로그인 유저(팔로우를 거는 사람)
@@ -118,6 +132,11 @@ public class FollowService {
      * - 로그인 유저는 JWT 기준 프록시 사용
      * - 대상 유저는 실제 존재 검증을 위해 findById() 사용
      */
+    // unfollow() 도 동일한 @Caching 패턴 적용
+    @Caching(evict = {
+            @CacheEvict(value = CacheNames.PROFILE_STATS, key = "#loginMemberId"),
+            @CacheEvict(value = CacheNames.PROFILE_STATS, key = "#targetMemberId")
+    })
     @Transactional
     public FollowStatusResponse unfollow(Long loginMemberId, Long targetMemberId) {
         // 언팔로우도 follow()와 동일한 조회 전략을 사용한다.

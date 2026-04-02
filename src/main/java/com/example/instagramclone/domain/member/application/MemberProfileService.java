@@ -128,6 +128,14 @@ public class MemberProfileService {
      *   <li>게시물 작성: PostService → loginMemberId (postCount↑) evict</li>
      * </ul></p>
      */
+    /**
+     * ③ 실제 캐시 대상 메서드
+     *
+     * value  = 캐시 이름 → RedisCacheManager 에 등록된 "profileStats" 와 매핑
+     * key    = SpEL → #targetMemberId 값이 키로 쓰임
+     * 결과: Redis 키 "profileStats::42" 에 MemberProfileResponse JSON 저장
+     */
+    @Cacheable(value = CacheNames.PROFILE_STATS, key = "#targetMemberId")
     public MemberProfileResponse getProfileById(Long loginMemberId, Long targetMemberId) {
         return memberRepository.getProfileHeader(targetMemberId, loginMemberId);
     }

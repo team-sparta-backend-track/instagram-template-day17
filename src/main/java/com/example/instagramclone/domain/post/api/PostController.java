@@ -80,6 +80,7 @@ public class PostController {
             @PathVariable Long postId,
             @LoginUser LoginUserInfoDto loginUser) {
         LikeStatusResponse response = postLikeService.toggleLike(loginUser.id(), postId);
+
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 

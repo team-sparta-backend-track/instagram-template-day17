@@ -17,6 +17,7 @@ import com.example.instagramclone.domain.post.infrastructure.PostFeedRow;
 import com.example.instagramclone.domain.post.infrastructure.PostMapper;
 import com.example.instagramclone.domain.post.infrastructure.PrevNextPostIds;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
@@ -66,6 +67,7 @@ public class PostService {
      * 2) 이미지가 있으면 파일 저장 후 PostImage 엔티티 생성
      * 3) PostImage 여러 개를 한 번에 저장
      */
+    @CacheEvict(value = CacheNames.PROFILE_STATS, key = "#loginMemberId")
     @Transactional
     public Long create(PostCreateRequest request, List<MultipartFile> images, Long loginMemberId) throws IOException {
         // FK 연결만 필요하므로 Member 전체를 매번 조회하지 않고 참조 프록시를 받아 사용한다.
